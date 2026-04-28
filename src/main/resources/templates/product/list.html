@@ -1,20 +1,28 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
-  <meta charset="UTF-8" />
-  <title>商品一覧</title>
+	<meta charset="UTF-8" />
+	<title>商品一覧</title>
 </head>
+
 <body>
-  <h1>商品一覧ページ</h1>
+	<header th:replace="layout/_header :: header"></header>
 
-  <ul>
-    <li th:each="product : ${products}">
-		<a th:href="'/product/' + ${product.id}">
-		  [[${product.name}]]（[[${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}]]円
-      </a>
-    </li>
-  </ul>
+	<main>
 
-  <a href="/">▶ トップページに戻る</a>
+		<ul>
+			<li th:each="product : ${products}">
+				<a th:href="'/product/' + ${product.id}">
+					[[${product.name}]]（[[${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}]]円)
+				</a>
+			</li>
+		</ul>
+
+		<a href="/">▶ トップページに戻る</a>
+	</main>
+	<footer th:replace="layout/_footer :: footer"></footer>
+
 </body>
+
 </html>
