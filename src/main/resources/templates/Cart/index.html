@@ -1,48 +1,211 @@
 <!DOCTYPE html>
+
+<!--
+  Thymeleaf を使用するHTML
+-->
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
+
+  <!-- 文字コード -->
   <meta charset="UTF-8" />
+
+  <!-- ブラウザのタイトル -->
   <title>カート</title>
+
 </head>
+
 <body>
+
+  <!--
+    共通ヘッダーを読み込む
+
+    layout/_header.html の
+    header フラグメントを表示
+  -->
   <header th:replace="layout/_header :: header"></header>
 
+
   <main>
-  <h1>カート</h1>
 
-  <th:block th:if="${#lists.isEmpty(cart)}">
-    <p>カートに商品が入っていません。</p>
-  </th:block>
+    <!-- ページタイトル -->
+    <h1>カート</h1>
 
-  <th:block th:unless="${#lists.isEmpty(cart)}">
-    <table>
-      <tr>
-        <th>商品名</th>
-        <th>単価</th>
-        <th>数量</th>
-        <th>小計</th>
-        <th>操作</th>
-      </tr>
-      <tr th:each="item : ${cart}">
-        <td>[[${item.name}]]</td>
-        <td>[[${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}]]円</td>
-        <td>[[${item.quantity}]]</td>
-        <td>[[${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')}]]円</td>
-        <td>
-          <form th:action="@{/cart/remove}" method="post">
-            <input type="hidden" name="productId" th:value="${item.productId}" />
-            <button type="submit">削除</button>
-          </form>
-        </td>
-      </tr>
-    </table>
 
-    <p><strong>合計：[[${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}]]円</strong></p>
-  </th:block>
+    <!-- =========================
+         カートが空の場合
+         ========================= -->
 
-  <a href="/products">▶ 商品一覧に戻る</a>
+    <!--
+      #lists.isEmpty(cart)
+
+      cart が空なら true
+    -->
+    <th:block th:if="${#lists.isEmpty(cart)}">
+
+      <!-- カートが空のとき表示 -->
+      <p>カートに商品が入っていません。</p>
+
+    </th:block>
+
+
+    <!-- =========================
+         カートに商品がある場合
+         ========================= -->
+
+    <!--
+      unless = 条件が false のとき表示
+
+      cart が空ではない場合に表示される
+    -->
+    <th:block th:unless="${#lists.isEmpty(cart)}">
+
+      <!-- 商品一覧テーブル -->
+      <table>
+
+        <!-- テーブルの見出し -->
+        <tr>
+          <th>商品名</th>
+          <th>単価</th>
+          <th>数量</th>
+          <th>小計</th>
+          <th>操作</th>
+        </tr>
+
+
+        <!--
+          cart の中身を1件ずつ取り出す
+
+          item に CartItem が入る
+        -->
+        <tr th:each="item : ${cart}">
+
+          <!-- 商品名 -->
+          <td>
+            [[${item.name}]]
+          </td>
+
+          <!-- 単価 -->
+          <td>
+
+            <!--
+              #numbers.formatDecimal()
+
+              数値を3桁カンマ区切りで表示
+            -->
+            [[${#numbers.formatDecimal(
+                item.price,
+                0,
+                'COMMA',
+                0,
+                'POINT'
+            )}]]
+
+            円
+          </td>
+
+          <!-- 数量 -->
+          <td>
+            [[${item.quantity}]]
+          </td>
+
+          <!-- 小計 -->
+          <td>
+
+            <!--
+              subtotal =
+              price × quantity
+            -->
+            [[${#numbers.formatDecimal(
+                item.subtotal,
+                0,
+                'COMMA',
+                0,
+                'POINT'
+            )}]]
+
+            円
+          </td>
+
+
+          <!-- =========================
+               削除ボタン
+               ========================= -->
+          <td>
+
+            <!--
+              /cart/remove に POST送信
+            -->
+            <form th:action="@{/cart/remove}"
+                  method="post">
+
+              <!--
+                削除対象の商品IDを hidden で送る
+              -->
+              <input type="hidden"
+                     name="productId"
+                     th:value="${item.productId}" />
+
+              <!-- 削除ボタン -->
+              <button type="submit">
+                削除
+              </button>
+
+            </form>
+
+          </td>
+
+        </tr>
+
+      </table>
+
+
+      <!-- =========================
+           合計金額
+           ========================= -->
+
+      <p>
+
+        <strong>
+
+          合計：
+
+          <!--
+            total は Controller 側で計算済み
+          -->
+          [[${#numbers.formatDecimal(
+              total,
+              0,
+              'COMMA',
+              0,
+              'POINT'
+          )}]]
+
+          円
+
+        </strong>
+
+      </p>
+
+    </th:block>
+
+
+    <!-- 商品一覧ページへ戻るリンク -->
+    <a href="/products">
+      ▶ 商品一覧に戻る
+    </a>
+
   </main>
 
+
+  <!--
+    共通フッターを読み込む
+
+    layout/_footer.html の
+    footer フラグメントを表示
+  -->
   <footer th:replace="layout/_footer :: footer"></footer>
+
 </body>
+
 </html>
